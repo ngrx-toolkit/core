@@ -467,6 +467,38 @@ describe('withResource', () => {
           >;
         });
 
+        it("keeps the resource's methods on its prop: reload asks again, hasValue says whether it answered", async () => {
+          const loader = jest
+            .fn()
+            .mockResolvedValueOnce(venice)
+            .mockResolvedValueOnce(vienna);
+          const Store = signalStore(
+            { providedIn: 'root', protectedState: false },
+            withState({ id: undefined as number | undefined }),
+            withResource((store) => ({
+              address: resource({
+                params: store.id,
+                loader: ({ params: id }) => loader(id),
+              }),
+            })),
+          );
+          const store = TestBed.inject(Store);
+
+          expect(store.address.hasValue()).toBe(false);
+
+          patchState(store, { id: 1 });
+          await wait();
+
+          expect(store.address.hasValue()).toBe(true);
+          expect(store.address.value()).toBe(venice);
+
+          store.address.reload();
+          await wait();
+
+          expect(loader).toHaveBeenCalledTimes(2);
+          expect(store.address.value()).toBe(vienna);
+        });
+
         it('can supply custom unnamed (writable and unwritable) and custom named (writable and unwritable) and extract custom extra signal properties', async () => {
           const UnnamedWritableAndNamedComboStore = signalStore(
             { providedIn: 'root', protectedState: false },

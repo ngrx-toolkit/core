@@ -493,6 +493,10 @@ function createNamedResource<Dictionary extends ResourceDictionary>(
       props[resourceName] = {
         ...resourceProps,
         value: computed(() => value()),
+        // Methods live on the resource's prototype, which the spread above leaves behind.
+        hasValue: res.hasValue.bind(res),
+        reload: res.reload.bind(res),
+        destroy: res.destroy.bind(res),
       } satisfies NamedResourceProp<typeof res>;
       state[`${resourceName}Value`] = value;
     } else {
