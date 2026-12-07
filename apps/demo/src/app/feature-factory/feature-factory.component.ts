@@ -1,7 +1,7 @@
-import { withFeatureFactory } from '@angular-architects/ngrx-toolkit';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { withFeatureFactory } from '@ngrx-toolkit/core';
 import {
   patchState,
   signalStore,
@@ -34,7 +34,7 @@ function withMyEntity<Entity>(loadMethod: (id: number) => Promise<Entity>) {
 const UserStore = signalStore(
   { providedIn: 'root' },
   withMethods(() => ({
-    findById(id: number) {
+    findById(_id: number) {
       return of({ id: 1, name: 'Konrad' });
     },
   })),

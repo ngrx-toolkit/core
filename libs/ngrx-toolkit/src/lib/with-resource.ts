@@ -4,6 +4,7 @@ import {
   isSignal,
   Resource,
   ResourceRef,
+  ResourceSnapshot,
   ResourceStatus,
   Signal,
   untracked,
@@ -19,15 +20,44 @@ import {
   withProps,
 } from '@ngrx/signals';
 
+/**
+ * `hasValue` captures the original type of `this` as `Original` and narrows
+ * only the resource portion of that type.
+ *
+ * The intersection order is significant because Signals are callable.
+ * TypeScript treats intersections of callable types as overloads and uses the
+ * first matching call signature. The narrowed resource must therefore come
+ * before `Original`; otherwise, `value()` resolves to the original
+ * `T | undefined`.
+ *
+ * ```ts
+ * type A = {
+ *   id: () => number | undefined;
+ *   hasId: <Original extends A>(
+ *     this: Original,
+ *   ) => this is { id: () => number } & Original;
+ * };
+ *
+ * function read(a: A) {
+ *   if (a.hasId()) {
+ *     const id = a.id(); // number
+ *   }
+ * }
+ * ```
+ */
+
 export type ResourceResult<T> = {
   state: { value: T };
   props: {
     status: Signal<ResourceStatus>;
     error: Signal<Error | undefined>;
     isLoading: Signal<boolean>;
+    snapshot: Signal<ResourceSnapshot<T>>;
   };
   methods: {
-    hasValue(): this is Resource<Exclude<T, undefined>>;
+    hasValue: <Original extends Resource<T>>(
+      this: Original,
+    ) => this is Resource<Exclude<T, undefined>> & Original;
     _reload(): boolean;
   };
 };
@@ -52,11 +82,30 @@ export type NamedResourceResult<
     [Prop in keyof T as `${Prop & string}Error`]: Signal<Error | undefined>;
   } & {
     [Prop in keyof T as `${Prop & string}IsLoading`]: Signal<boolean>;
+  } & {
+    [Prop in keyof T as `${Prop & string}Snapshot`]: T[Prop]['snapshot'];
   };
   methods: {
-    [Prop in keyof T as `${Prop & string}HasValue`]: () => this is Resource<
-      Exclude<T[Prop]['value'], undefined>
-    >;
+    [Prop in keyof T as `${Prop & string}HasValue`]: <
+      Original extends Record<
+        `${Prop & string}Value`,
+        Signal<
+          T[Prop]['value'] extends Signal<infer S>
+            ? HasUndefinedErrorHandling extends true
+              ? S | undefined
+              : S
+            : never
+        >
+      >,
+    >(
+      this: Original,
+    ) => this is Record<
+      `${Prop & string}Value`,
+      Signal<
+        Exclude<T[Prop]['value'] extends Signal<infer S> ? S : never, undefined>
+      >
+    > &
+      Original;
   } & {
     [Prop in keyof T as `_${Prop & string}Reload`]: () => boolean;
   };
@@ -248,6 +297,7 @@ function createUnnamedResource<ResourceValue>(
       status: resource.status,
       error: resource.error,
       isLoading: resource.isLoading,
+      snapshot: resource.snapshot,
     })),
     withMethods(() => ({
       hasValue,
@@ -279,6 +329,7 @@ function createNamedResource<Dictionary extends ResourceDictionary>(
       [`${resourceName}Status`]: dictionary[resourceName].status,
       [`${resourceName}Error`]: dictionary[resourceName].error,
       [`${resourceName}IsLoading`]: dictionary[resourceName].isLoading,
+      [`${resourceName}Snapshot`]: dictionary[resourceName].snapshot,
     }),
     {},
   );
@@ -311,7 +362,8 @@ export function isResourceRef(value: unknown): value is ResourceRef<unknown> {
     'error' in value &&
     'isLoading' in value &&
     'hasValue' in value &&
-    'reload' in value
+    'reload' in value &&
+    'snapshot' in value
   );
 }
 
@@ -327,6 +379,8 @@ type NamedResource<Name extends string, T> = {
   [Prop in `${Name}IsLoading`]: Signal<boolean>;
 } & {
   [Prop in `${Name}HasValue`]: () => boolean;
+} & {
+  [Prop in `${Name}Snapshot`]: Signal<ResourceSnapshot<T>>;
 };
 
 type IsValidResourceName<
@@ -394,6 +448,7 @@ export function mapToResource<
     status: store[`${resourceName}Status`],
     error: store[`${resourceName}Error`],
     isLoading: store[`${resourceName}IsLoading`],
+    snapshot: store[`${resourceName}Snapshot`],
     hasValue,
   } as MappedResource<Store, Name>;
 }
