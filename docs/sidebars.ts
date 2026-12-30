@@ -22,6 +22,7 @@ const sidebars: SidebarsConfig = {
     'with-data-service',
     'with-feature-factory',
     'with-immutable-state',
+    'with-named-feature',
     'with-reset',
     'with-resource',
     'with-entity-resources',

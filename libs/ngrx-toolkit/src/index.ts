@@ -44,6 +44,7 @@ export {
 } from './lib/storage-sync/with-storage-sync';
 export { emptyFeature, withConditional } from './lib/with-conditional';
 export { withFeatureFactory } from './lib/with-feature-factory';
+export { withNamedFeature } from './lib/with-named-feature';
 
 export * from './lib/mutation/rx-mutation';
 export * from './lib/with-entity-resources';

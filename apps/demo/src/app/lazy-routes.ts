@@ -64,6 +64,13 @@ export const lazyRoutes: Route[] = [
       ),
   },
   {
+    path: 'named-feature',
+    loadComponent: () =>
+      import('./named-feature/named-feature.component').then(
+        (m) => m.NamedFeatureComponent,
+      ),
+  },
+  {
     path: 'mutation',
     loadComponent: () =>
       import('./counter-mutation/counter-mutation').then(
