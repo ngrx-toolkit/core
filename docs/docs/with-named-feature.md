@@ -13,7 +13,7 @@ import { withNamedFeature } from '@ngrx-toolkit/core';
 - Use the **same feature multiple times** in one store.
 - Avoid **name collisions** between features, especially if they come from a library.
 
-The feature doesn't need to know about its name. Any existing feature works without changes.
+The feature doesn't need to know about its name.
 
 ## Usage
 
@@ -52,6 +52,8 @@ store.guestCount(); // 0
 ```
 
 The state can be updated from both sides: inside the feature with its original keys, and in the store with the prefixed ones.
+
+The same applies to state updaters. An updater which returns the original keys, like `setLoaded()` of `withCallState()`, has to be used inside the feature. In the store, it would not find its state.
 
 ## Accessing the Store
 

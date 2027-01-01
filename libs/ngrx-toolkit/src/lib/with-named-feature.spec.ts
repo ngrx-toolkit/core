@@ -1,10 +1,12 @@
 import { computed, effect, Injector, signal, Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  EmptyFeatureResult,
   getState,
   patchState,
   signalStore,
   signalStoreFeature,
+  SignalStoreFeature,
   type,
   watchState,
   withComputed,
@@ -196,6 +198,23 @@ describe('withNamedFeature', () => {
       expect(store.usersPage()).toBe(2);
       expect(store.usersSelectedId()).toBe(3);
       expect(store.usersGetSelection()).toEqual([2, 3]);
+    });
+
+    it('should find the state if the store has further symbols', () => {
+      const withFurtherSymbol: SignalStoreFeature<
+        EmptyFeatureResult,
+        EmptyFeatureResult
+      > = (store) => ({ [Symbol('further')]: {}, ...store });
+      const Store = signalStore(
+        { providedIn: 'root', protectedState: false },
+        withFurtherSymbol,
+        withNamedFeature('home', () => withCounter()),
+      );
+      const store = TestBed.inject(Store);
+
+      patchState(store, { homeCount: 3 });
+
+      expect(store.homeDouble()).toBe(6);
     });
 
     it('should be compatible with named entities', () => {

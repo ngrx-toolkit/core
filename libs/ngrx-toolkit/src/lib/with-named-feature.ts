@@ -2,6 +2,7 @@ import { WritableSignal } from '@angular/core';
 import {
   EmptyFeatureResult,
   patchState,
+  signalState,
   signalStoreFeature,
   SignalStoreFeature,
   SignalStoreFeatureResult,
@@ -126,12 +127,23 @@ function createEmptyStore(store: InnerStore): InnerStore {
 
 /**
  * Returns the writable signals behind the state. `@ngrx/signals` keeps them
- * under `STATE_SOURCE`, which is not exported, but the store's only symbol.
+ * under the `STATE_SOURCE` symbol, which is not exported. It is the symbol that
+ * a store has in common with every `signalState`.
  */
 function getStateSlices(
   store: WritableStateSource<object>,
 ): Record<string | symbol, WritableSignal<unknown>> {
-  const [stateSource] = Object.getOwnPropertySymbols(store);
+  const stateSource = Object.getOwnPropertySymbols(signalState({})).find(
+    (symbol) => symbol in store,
+  );
+
+  if (!stateSource) {
+    throw new Error(
+      'withNamedFeature: The state of the feature could not be found. ' +
+        'The installed version of @ngrx/signals is not supported.',
+    );
+  }
+
   return Reflect.get(store, stateSource);
 }
 
