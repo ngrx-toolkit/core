@@ -16,6 +16,7 @@ It offers extensions like:
 - [Conditional Features](./with-conditional): Allows adding features to the store conditionally
 - [DataService](./with-data-service): Builds on top of `withEntities` and adds the backend synchronization to it
 - [Immutable State Protection](./with-immutable-state): Protects the state from being mutated outside or inside the Store.
+- [Named Features](./with-named-feature): Prefixes the members of a feature, so that it can be used multiple times in a store
 - [~Redux~](./with-redux): Possibility to use the Redux Pattern. Deprecated in favor of NgRx's `@ngrx/signals/events` starting in 19.2
 - [Resource](./with-resource): Integrates Angular's Resource into SignalStore for async data operations
 - [Entity Resources](./with-entity-resources): Builds on top of [withResource](./with-resource); adds entity support for array resources (`ids`, `entityMap`, `entities`)
